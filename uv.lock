@@ -58,7 +58,7 @@ wheels = [
 
 [[package]]
 name = "mujoco-robot-kit"
-version = "0.1.0"
+version = "0.1.0a1"
 source = { editable = "." }
 default-groups = ["dev", "lint", "test"]
 

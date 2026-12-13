@@ -1,6 +1,6 @@
 [project]
 name = "mujoco-robot-kit"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "Unofficial toolkit for simulating robot work cells in MuJoCo."
 readme = "README.md"
 authors = [
