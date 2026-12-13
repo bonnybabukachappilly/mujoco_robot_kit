@@ -32,4 +32,4 @@ separate project with no code in common.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](https://github.com/bonnybabukachappilly/mujoco_robot_kit/blob/stable/LICENSE).
