@@ -16,7 +16,9 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+]
 
 [project.urls]
 Homepage = "https://github.com/bonnybabukachappilly/mujoco_robot_kit"
