@@ -73,3 +73,44 @@ jobs:
                   name: dist
                   path: dist/
             - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+    verify-install:
+        name: verify-install (${{ matrix.os }})
+        needs: publish-pypi
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, windows-latest]
+        steps:
+            - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+              with:
+                  enable-cache: false
+            - name: Install the published package from PyPI
+              shell: bash
+              env:
+                  TAG: ${{ github.ref_name }}
+                  UV_PYTHON: "3.12"
+              run: |
+                  export VERSION="${TAG#v}"
+                  mkdir "$RUNNER_TEMP/verify"
+                  cd "$RUNNER_TEMP/verify"
+                  uv init --bare
+                  # PyPI can take a while to list a new version
+                  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+                    if uv add --refresh "mujoco-robot-kit==$VERSION"; then
+                      break
+                    fi
+                    if [ "$attempt" = 10 ]; then
+                      echo "::error::Could not install mujoco-robot-kit==$VERSION"
+                      exit 1
+                    fi
+                    sleep 15
+                  done
+                  uv run python -c "
+                  import importlib.metadata, os
+                  import mujoco_robot_kit
+                  got = importlib.metadata.version('mujoco-robot-kit')
+                  assert got == os.environ['VERSION'], got
+                  print('OK', got, mujoco_robot_kit.__file__)
+                  "
