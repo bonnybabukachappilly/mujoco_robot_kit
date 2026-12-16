@@ -16,9 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
-dependencies = [
-    "numpy>=2.5.5",
-]
+dependencies = ["mujoco>=4.1.0", "numpy>=2.5.5"]
 
 [project.urls]
 Homepage = "https://github.com/bonnybabukachappilly/mujoco_robot_kit"
@@ -37,7 +35,7 @@ module-root = ""
 
 [dependency-groups]
 dev = ["pre-commit>=4.7.0"]
-lint = ["ruff>=0.17.7"]
+lint = ["mypy>=2.4.1", "ruff>=0.17.7"]
 test = ["pytest>=9.2.0"]
 
 [tool.ruff]
@@ -48,3 +46,11 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.pyright]
+reportAttributeAccessIssue = "none"
+
+
+[[tool.mypy.overrides]]
+module = "mujoco.*"
+ignore_missing_imports = true
