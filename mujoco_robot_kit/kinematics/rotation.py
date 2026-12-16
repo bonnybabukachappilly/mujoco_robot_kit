@@ -49,3 +49,19 @@ def rotation_error(r_current: ArrayLike, r_target: ArrayLike) -> NDArray[np.floa
         axis = -axis
 
     return angle * axis
+
+
+def rotation_exp(w: ArrayLike) -> NDArray[np.float64]:
+    """Rotation matrix for the rotation vector w (axis times angle in radians).
+
+    The inverse of rotation_error: ``rotation_exp(w) @ r_current`` is r_target.
+    """
+    w = np.asarray(w, dtype=float)
+    angle = float(np.linalg.norm(w))
+    if angle < 1e-12:
+        return np.eye(3)
+
+    x, y, z = w / angle
+    k = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
+
+    return np.eye(3) + np.sin(angle) * k + (1.0 - np.cos(angle)) * (k @ k)
