@@ -8,7 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY.md"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3.12",
@@ -16,7 +16,11 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
-dependencies = ["mujoco>=4.1.0", "numpy>=2.5.5"]
+dependencies = [
+    "mujoco>=4.1.0",
+    "numpy>=2.5.5",
+    "pyyaml>=6.0.4",
+]
 
 [project.urls]
 Homepage = "https://github.com/bonnybabukachappilly/mujoco_robot_kit"
