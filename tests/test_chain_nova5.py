@@ -1,12 +1,18 @@
 """Tests for Chain on a real 6-axis arm, the Dobot Nova 5 (kinematics only)."""
 
+from pathlib import Path
+
 import mujoco
 import numpy as np
 import pytest
-from nova5_kin import HOME, JOINTS, XML
 from test_chain_jacobian import numeric_jacobian
 
+import mujoco_robot_kit
 from mujoco_robot_kit.kinematics.chain import Chain
+
+MODEL = Path(mujoco_robot_kit.__file__).parent / "robots/dobot/nova5/nova5.xml"
+JOINTS = [f"joint_{i}" for i in range(1, 7)]
+HOME = np.radians([0, 0, -90, 0, 90, 0])
 
 OFFSETS_DEG = [
     [20, -15, 10, 25, -20, 30],
@@ -17,7 +23,7 @@ OFFSETS_DEG = [
 
 def make_chain() -> Chain:
     """Build a Chain on the Nova 5 from base_link to the flange site."""
-    model = mujoco.MjModel.from_xml_string(XML)
+    model = mujoco.MjModel.from_xml_path(str(MODEL))
     return Chain(model, JOINTS, base="base_link", tip="flange")
 
 
@@ -82,3 +88,12 @@ def test_unreachable_target_raises() -> None:
     """A point 3 m away is outside the 0.7 m reach."""
     with pytest.raises(ValueError, match="did not converge"):
         make_chain().solve_ik([3.0, 0.0, 0.0], np.eye(3), HOME)
+
+
+def test_model_has_the_contract_names() -> None:
+    """Sites base and flange exist, and the actuators are in order."""
+    model = mujoco.MjModel.from_xml_path(str(MODEL))
+    assert model.site("base").id >= 0
+    assert model.site("flange").id >= 0
+    names = [model.actuator(i).name for i in range(model.nu)]
+    assert names == [f"actuator_{i}" for i in range(1, 7)]
