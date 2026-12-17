@@ -5,7 +5,7 @@ sponsored by Dobot or Google DeepMind.
 
 ## Dobot Nova 5 model data
 
-The link frames, joint axes, joint ranges and (when added) meshes of the Dobot
+The link frames, joint axes, joint ranges and meshes of the Dobot
 Nova 5 in this project are derived from the official URDF and meshes in
 <https://github.com/Dobot-Arm/TCP-IP-ROS-6AXis>, which is licensed under the MIT
 License:
