@@ -8,7 +8,14 @@ from mujoco import MjData, MjModel
 from numpy.typing import ArrayLike, NDArray
 
 from mujoco_robot_kit.kinematics.chain import Chain
-from mujoco_robot_kit.motion.trajectory import JointTrajectory, plan_joint_move
+from mujoco_robot_kit.kinematics.rotation import rotation_error, rotation_exp
+from mujoco_robot_kit.motion.trajectory import (
+    JointTrajectory,
+    PathTrajectory,
+    line_fractions,
+    plan_joint_move,
+    plan_line_move,
+)
 
 
 class SerialArm:
@@ -42,7 +49,7 @@ class SerialArm:
         if not (len(self.joint_names) == len(self.max_velocity) == len(self.home)):
             raise ValueError("config lists must have one value per joint")
 
-        self._plan: JointTrajectory | None = None
+        self._plan: JointTrajectory | PathTrajectory | None = None
 
     def bind(self, model: MjModel, data: MjData) -> None:
         """Bind this arm to a MuJoCo model and data instance by prefixed name.
@@ -132,3 +139,71 @@ class SerialArm:
     def is_busy(self) -> bool:
         """Whether a joint trajectory is currently active."""
         return self._plan is not None
+
+    def move_l(self, pos: ArrayLike, rot: ArrayLike | None = None) -> float:
+        """Plan a straight flange move in the base frame.
+
+        Keeps the current flange orientation when ``rot`` is ``None``. Leaves
+        any active plan unchanged if ``ValueError`` is raised.
+
+        Parameters
+        ----------
+        pos : ArrayLike
+            Target flange position ``(x, y, z)`` in meters in the base frame.
+        rot : ArrayLike or None, optional
+            Target 3x3 flange rotation matrix in the base frame; defaults to
+            the starting orientation when ``None``.
+
+        Returns
+        -------
+        float
+            Total trajectory duration in seconds.
+
+        Raises
+        ------
+        ValueError
+            If ``pos`` is not three finite values, ``rot`` is not a valid 3x3
+            rotation matrix, or any sampled point along the path is unreachable.
+        """
+        start_q = self._data.ctrl[self._act_ids].copy()
+        start_pos, start_rot = self.chain.forward(start_q)
+        pos = np.asarray(pos, dtype=float)
+        rot = start_rot if rot is None else np.asarray(rot, dtype=float)
+        if pos.shape != (3,) or not np.isfinite(pos).all():
+            raise ValueError("pos must be 3 finite values")
+        if (
+            rot.shape != (3, 3)
+            or not np.allclose(rot.T @ rot, np.eye(3), atol=1e-6)
+            or np.linalg.det(rot) < 0
+        ):
+            raise ValueError("rot must be a 3x3 rotation matrix")
+
+        delta = pos - start_pos
+        w: NDArray[np.float64] = rotation_error(start_rot, rot)
+        distance = float(np.linalg.norm(delta))
+        angle = float(np.linalg.norm(w))
+
+        path = [start_q]
+        for f in line_fractions(distance, angle)[1:]:
+            try:
+                q = self.chain.solve_ik(
+                    start_pos + f * delta,
+                    rotation_exp(f * w) @ start_rot,
+                    path[-1],
+                )
+            except ValueError as err:
+                raise ValueError(
+                    f"unreachable at {f:.0%} of the line: {err}",
+                ) from err
+            path.append(q)
+
+        self._plan = plan_line_move(
+            path,
+            distance,
+            angle,
+            self.max_velocity,
+            self.max_linear_speed,
+            self.max_angular_speed,
+        )
+        self._t0 = self._data.time
+        return self._plan.duration

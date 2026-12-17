@@ -4,9 +4,11 @@ import mujoco
 import numpy as np
 import pytest
 
+from mujoco_robot_kit.kinematics.rotation import rotation_exp
 from mujoco_robot_kit.robots.dobot.nova5 import Nova5
 
 TARGET = np.radians([30, -20, -80, 0, 75, 45])
+DOWN = np.array([0.0, 0.0, -0.15])
 
 
 def make_arm() -> tuple[Nova5, mujoco.MjModel, mujoco.MjData]:
@@ -122,3 +124,64 @@ def test_reset_cancels_the_move() -> None:
     assert not arm.is_busy
     arm.update()
     np.testing.assert_allclose(data.ctrl, arm.home)
+
+
+def test_move_l_only_plans() -> None:
+    arm, _, data = make_arm()
+    arm.reset()
+    pos, _ = arm.chain.forward(data.ctrl)
+    # 0.15 m at 0.25 m/s is the slowest limit, times the quintic peak factor.
+    assert arm.move_l(pos + DOWN) == pytest.approx(1.875 * 0.15 / 0.25, rel=1e-3)
+    np.testing.assert_allclose(data.ctrl, arm.home)
+
+
+def test_move_l_follows_a_straight_line() -> None:
+    arm, model, data = make_arm()
+    arm.reset()
+    start_pos, start_rot = arm.chain.forward(data.ctrl)
+    arm.move_l(start_pos + DOWN)
+    while arm.is_busy:
+        arm.update()
+        pos, rot = arm.chain.forward(data.ctrl)
+        np.testing.assert_allclose(pos[:2], start_pos[:2], atol=1e-3)
+        np.testing.assert_allclose(rot, start_rot, atol=2e-3)
+        mujoco.mj_step(model, data)
+    np.testing.assert_allclose(pos, start_pos + DOWN, atol=2e-4)
+
+
+def test_move_l_turns_in_the_base_frame() -> None:
+    arm, model, data = make_arm()
+    arm.reset()
+    pos, rot = arm.chain.forward(data.ctrl)
+    target = rotation_exp([0, 0, np.pi / 2]) @ rot
+    arm.move_l(pos, target)
+    run(arm, model, data)
+    end_pos, end_rot = arm.chain.forward(data.ctrl)
+    np.testing.assert_allclose(end_pos, pos, atol=2e-4)
+    np.testing.assert_allclose(end_rot, target, atol=2e-3)
+
+
+def test_unreachable_line_moves_nothing() -> None:
+    arm, _, data = make_arm()
+    arm.reset()
+    with pytest.raises(ValueError, match="unreachable"):
+        arm.move_l([2.0, 0.0, 0.5])
+    assert not arm.is_busy
+    np.testing.assert_allclose(data.ctrl, arm.home)
+
+
+@pytest.mark.parametrize(
+    ("pos", "rot"),
+    [
+        ([0, 0], None),
+        ([np.nan, 0, 0.5], None),
+        ([0.45, -0.135, 0.5], 2 * np.eye(3)),
+        ([0.45, -0.135, 0.5], np.diag([1, 1, -1])),
+    ],
+)
+def test_bad_line_target_is_rejected(pos: list, rot: np.ndarray | None) -> None:
+    arm, _, _ = make_arm()
+    arm.reset()
+    with pytest.raises(ValueError, match="must be"):
+        arm.move_l(pos, rot)
+    assert not arm.is_busy
