@@ -303,6 +303,7 @@ default-groups = ["dev", "lint", "test"]
 dependencies = [
     { name = "mujoco" },
     { name = "numpy" },
+    { name = "pyyaml" },
 ]
 
 [package.dev-dependencies]
@@ -321,6 +322,7 @@ test = [
 requires-dist = [
     { name = "mujoco", specifier = ">=4.1.0" },
     { name = "numpy", specifier = ">=2.5.5" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
 ]
 
 [package.metadata.requires-dev]

@@ -1,0 +1,112 @@
+<mujoco model="nova5">
+    <compiler angle="radian" meshdir="meshes" />
+
+    <asset>
+        <mesh name="base_link" file="base_link.STL" />
+        <mesh name="link_1" file="Link1.STL" />
+        <mesh name="link_2" file="Link2.STL" />
+        <mesh name="link_3" file="Link3.STL" />
+        <mesh name="link_4" file="Link4.STL" />
+        <mesh name="link_5" file="Link5.STL" />
+        <mesh name="link_6" file="Link6.STL" />
+    </asset>
+
+    <default>
+        <default class="nova5">
+            <joint axis="0 0 1" />
+            <default class="visual">
+                <geom type="mesh" contype="0" conaffinity="0" group="2" />
+            </default>
+            <default class="collision">
+                <geom type="mesh" group="3" />
+            </default>
+        </default>
+    </default>
+
+    <worldbody>
+        <body name="base_link" childclass="nova5">
+            <inertial pos="0.0000066 0.0000027 0.069822" mass="1.31064"
+                fullinertia="0.003081 0.003098 0.002328 -0.00000004 0.00000053 -0.000000006" />
+
+            <geom class="visual" mesh="base_link" />
+            <geom class="collision" mesh="base_link" />
+
+            <site name="base" pos="0 0 0" size="0.01" rgba="0 1 0 1" />
+
+            <body name="link_1" pos="0 0 0.24">
+                <inertial pos="0.0000092 -0.021771 -0.026183" mass="1.08091"
+                    fullinertia="0.002660 0.002473 0.001647 0.00000019 -0.00000033 0.000661" />
+
+                <joint name="joint_1" range="-6.28 6.28" />
+                <geom class="visual" mesh="link_1" />
+                <geom class="collision" mesh="link_1" />
+
+                <body name="link_2" quat="0.491193 0.49119 0.508657 -0.508654">
+                    <inertial pos="-0.19933810729628 -0.00696463483971123 0.109208661556353"
+                        mass="2.54585370113969"
+                        fullinertia="0.00285193319464959 0.0636767872390402 0.0643005121111712 -0.00212784400881843 -0.00109906472415148 -3.83872488712299E-05" />
+
+                    <joint name="joint_2" range="-3.14 3.14" />
+                    <geom class="visual" mesh="link_2" />
+                    <geom class="collision" mesh="link_2" />
+
+                    <body name="link_3" pos="-0.399756 -0.013969 0">
+                        <inertial pos="-0.152357289724291 -0.0053571688729055 0.0198991511385547"
+                            mass="1.40745649848125"
+                            fullinertia="0.00100801309674517 0.0231741793950995 0.02359962285525 -0.00077546601599374 4.43267247578911E-05 1.31338010910521E-06" />
+
+                        <joint name="joint_3" range="-2.79 2.79" />
+                        <geom class="visual" mesh="link_3" />
+                        <geom class="collision" mesh="link_3" />
+
+                        <body name="link_4" pos="-0.329799 -0.011524 0.135"
+                            quat="0.719348 0 0 -0.69465">
+                            <inertial
+                                pos="-6.37112093033953E-06 -0.0227590499933018 -0.0202381689250349"
+                                mass="0.439666284541787"
+                                fullinertia="0.000634738696193051 0.00045014395177395 0.000480311391216564 1.33529119545257E-08 2.91412587537874E-08 0.000210919680187578" />
+
+                            <joint name="joint_4" range="-6.28 6.28" />
+                            <geom class="visual" mesh="link_4" />
+                            <geom class="collision" mesh="link_4" />
+
+                            <body name="link_5" pos="0 -0.12 0" quat="0.707105 0.707108 0 0">
+                                <inertial
+                                    pos="-1.27925890990664E-06 0.00190911597991161 -0.0076111865696753"
+                                    mass="0.574835130260071"
+                                    fullinertia="0.000663176880523558 0.000397520749670404 0.000641156648195347 1.30179448329138E-08 1.22670358756949E-08 -0.00012026389265228" />
+
+                                <joint name="joint_5" range="-6.28 6.28" />
+                                <geom class="visual" mesh="link_5" />
+                                <geom class="collision" mesh="link_5" />
+
+                                <body name="link_6" pos="0 0.088328 0" quat="0.707105 -0.707108 0 0">
+                                    <inertial
+                                        pos="1.5476173180832E-06 0.000151598525687691 -0.0194592287865595"
+                                        mass="0.129679940383395"
+                                        fullinertia="5.02803124561327E-05 5.05400746124736E-05 7.7863015024978E-05 6.27222112028976E-11 3.5128727780266E-12 5.0343678900728E-08" />
+
+                                    <joint name="joint_6" range="-6.28 6.28" />
+                                    <geom class="visual" mesh="link_6" />
+                                    <geom class="collision" mesh="link_6" />
+
+                                    <site name="flange" pos="0 0 0" size="0.01" rgba="1 0 0 1" />
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <position name="actuator_1" joint="joint_1" kp="2000" kv="200" ctrlrange="-6.28 6.28" />
+        <position name="actuator_2" joint="joint_2" kp="2000" kv="200" ctrlrange="-3.14 3.14" />
+        <position name="actuator_3" joint="joint_3" kp="2000" kv="200" ctrlrange="-2.79 2.79" />
+        <position name="actuator_4" joint="joint_4" kp="2000" kv="200" ctrlrange="-6.28 6.28" />
+        <position name="actuator_5" joint="joint_5" kp="2000" kv="200" ctrlrange="-6.28 6.28" />
+        <position name="actuator_6" joint="joint_6" kp="2000" kv="200" ctrlrange="-6.28 6.28" />
+    </actuator>
+
+</mujoco>
